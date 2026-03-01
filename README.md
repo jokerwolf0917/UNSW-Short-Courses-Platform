@@ -15,7 +15,7 @@ The UNSW Short Courses Learner Dashboard is a full-stack, comprehensive visualiz
 The application employs a modern three-tier architecture ensuring a strict separation of concerns among the UI, server logic, and data implementation.
 
 <p align="center">
-  <img src="./images/architecture.png" width="100%" alt="System Architecture Diagram">
+  <img src="./images/architecture.png" width="80%" alt="System Architecture Diagram">
 </p>
 
 * **Frontend (Presentation Layer):** Built with React and Vite, utilizing Axios for API communication (served via Nginx on port 5173).
