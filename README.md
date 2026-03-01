@@ -36,8 +36,8 @@ A clean, UNSW-branded portal for seamless access. It features custom stateless t
 
 > **💡 Live Demo Access:**
 > Want to skip registration? Use our test credentials:
-> * **Username:** `test_user`
-> * **Password:** `password123`
+> * **Username:** `test9`
+> * **Password:** `111111`
 
 ### 2. Centralized Dashboard
 Provides an immediate overview of a student's learning status, displaying dynamic summary cards, course progress bars, and an intelligent recommendation panel based on completed courses.
