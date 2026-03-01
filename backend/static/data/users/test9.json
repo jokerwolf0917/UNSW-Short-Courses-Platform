@@ -1,0 +1,199 @@
+{
+  "username": "test9",
+  "version": 1,
+  "courses": [
+    {
+      "course_name": "Programming Fundamentals",
+      "course_code": "COMP1511",
+      "status": "Complete",
+      "units_of_credit": 6,
+      "term_registered": "2024 T3",
+      "mark": "84"
+    },
+    {
+      "course_name": "Computer Systems Fundamentals",
+      "course_code": "COMP1521",
+      "status": "Complete",
+      "units_of_credit": 6,
+      "term_registered": "2025 T1",
+      "mark": "75"
+    },
+    {
+      "course_name": "Software Engineering Fundamentals",
+      "course_code": "COMP1531",
+      "status": "In progress",
+      "units_of_credit": 6,
+      "term_registered": "2025 T2",
+      "mark": null
+    },
+    {
+      "course_name": "Data Structures and Algorithms",
+      "course_code": "COMP2521",
+      "status": "Enrolled",
+      "units_of_credit": 6,
+      "term_registered": "2025 T2",
+      "mark": null
+    },
+    {
+      "course_name": "OOP and Design",
+      "course_code": "COMP2511",
+      "status": "Not started",
+      "units_of_credit": 6,
+      "term_registered": "2025 T2",
+      "mark": null
+    },
+    {
+      "course_name": "Database Systems",
+      "course_code": "COMP3311",
+      "status": "Not started",
+      "units_of_credit": 6,
+      "term_registered": "2025 T3",
+      "mark": null
+    }
+  ],
+  "payments": [
+    {
+      "id": 1,
+      "amount": 1436.0,
+      "currency": "AUD",
+      "status": "Pending",
+      "payment_method": "PayPal",
+      "description": "UNSW Short Course - COMP1511 Programming Fundamentals",
+      "created_at": "2025-11-17T12:01:50+00:00",
+      "due_date": "2025-11-25T12:01:50+00:00",
+      "course_code": "COMP1511"
+    },
+    {
+      "id": 2,
+      "amount": 1421.0,
+      "currency": "AUD",
+      "status": "Completed",
+      "payment_method": "Bank Transfer",
+      "description": "UNSW Short Course - COMP1521 Computer Systems Fundamentals",
+      "created_at": "2025-11-17T12:01:50+00:00",
+      "due_date": null,
+      "course_code": "COMP1521"
+    },
+    {
+      "id": 3,
+      "amount": 1579.0,
+      "currency": "AUD",
+      "status": "Failed",
+      "payment_method": "Credit Card",
+      "description": "UNSW Short Course - COMP1531 Software Engineering Fundamentals",
+      "created_at": "2025-11-17T12:01:50+00:00",
+      "due_date": null,
+      "course_code": "COMP1531"
+    },
+    {
+      "id": 4,
+      "amount": 1510.0,
+      "currency": "AUD",
+      "status": "Completed",
+      "payment_method": "PayPal",
+      "description": "UNSW Short Course - COMP2521 Data Structures and Algorithms",
+      "created_at": "2025-11-17T12:01:50+00:00",
+      "due_date": null,
+      "course_code": "COMP2521"
+    }
+  ],
+  "notifications": [
+    {
+      "id": 10,
+      "title": "Feedback received",
+      "type": "feedback",
+      "created_at": "2025-11-19T07:49:58.659801+00:00",
+      "read": false,
+      "meta": {
+        "feedback": "help"
+      }
+    },
+    {
+      "id": 9,
+      "title": "Feedback received",
+      "type": "feedback",
+      "created_at": "2025-11-19T05:53:39.522265+00:00",
+      "read": false,
+      "meta": {
+        "feedback": "help"
+      }
+    },
+    {
+      "id": 8,
+      "title": "Feedback received",
+      "type": "feedback",
+      "created_at": "2025-11-19T03:56:18.450699+00:00",
+      "read": false,
+      "meta": {
+        "feedback": "asdsaaaaaaaa"
+      }
+    },
+    {
+      "id": 7,
+      "title": "Feedback received",
+      "type": "feedback",
+      "created_at": "2025-11-19T03:56:15.079304+00:00",
+      "read": false,
+      "meta": {
+        "feedback": "sadasd"
+      }
+    },
+    {
+      "id": 6,
+      "title": "Feedback received",
+      "type": "feedback",
+      "created_at": "2025-11-19T03:56:12.853920+00:00",
+      "read": false,
+      "meta": {
+        "feedback": "sss"
+      }
+    },
+    {
+      "id": 5,
+      "title": "ninini",
+      "type": "feedback",
+      "created_at": "2025-11-19T03:56:09.169011+00:00",
+      "read": false,
+      "meta": {
+        "feedback": "help"
+      }
+    },
+    {
+      "id": 1,
+      "title": "System update tonight at 23:00",
+      "type": "system",
+      "created_at": "2025-11-15T12:01:50+00:00",
+      "read": false,
+      "meta": {}
+    },
+    {
+      "id": 2,
+      "title": "New materials in COMP1531",
+      "type": "course",
+      "created_at": "2025-11-16T12:01:50+00:00",
+      "read": false,
+      "meta": {
+        "course_code": "COMP1531"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Payment received for COMP1511",
+      "type": "payment",
+      "created_at": "2025-11-12T12:01:50+00:00",
+      "read": true,
+      "meta": {
+        "course_code": "COMP1511",
+        "amount": 1436.0
+      }
+    },
+    {
+      "id": 4,
+      "title": "Your weekly progress report is ready",
+      "type": "progress",
+      "created_at": "2025-11-11T12:01:50+00:00",
+      "read": true,
+      "meta": {}
+    }
+  ]
+}

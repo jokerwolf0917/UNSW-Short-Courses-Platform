@@ -1,0 +1,139 @@
+{
+  "username": "test006",
+  "version": 1,
+  "courses": [
+    {
+      "course_name": "Database Systems (PG)",
+      "course_code": "COMP9311",
+      "status": "Not started",
+      "units_of_credit": 6,
+      "term_registered": "2025 T3",
+      "mark": null
+    },
+    {
+      "course_name": "Data Services Engineering",
+      "course_code": "COMP9321",
+      "status": "Not started",
+      "units_of_credit": 6,
+      "term_registered": "2025 T3",
+      "mark": null
+    },
+    {
+      "course_name": "Neural Networks and Deep Learning",
+      "course_code": "COMP9444",
+      "status": "Not started",
+      "units_of_credit": 6,
+      "term_registered": "2025 T3",
+      "mark": null
+    },
+    {
+      "course_name": "Computer Vision",
+      "course_code": "COMP9517",
+      "status": "Not started",
+      "units_of_credit": 6,
+      "term_registered": "2025 T3",
+      "mark": null
+    },
+    {
+      "course_name": "Principles of Programming (PG)",
+      "course_code": "COMP9021",
+      "status": "Not started",
+      "units_of_credit": 6,
+      "term_registered": "2025 T1",
+      "mark": null
+    },
+    {
+      "course_name": "Software Construction: Techniques",
+      "course_code": "COMP9044",
+      "status": "Not started",
+      "units_of_credit": 6,
+      "term_registered": "2025 T1",
+      "mark": null
+    }
+  ],
+  "payments": [
+    {
+      "id": 1,
+      "amount": 1790.0,
+      "currency": "AUD",
+      "status": "Pending",
+      "payment_method": "PayPal",
+      "description": "UNSW Short Course - COMP9311 Database Systems (PG)",
+      "created_at": "2025-11-02T23:02:56+00:00",
+      "due_date": "2025-11-10T23:02:56+00:00",
+      "course_code": "COMP9311"
+    },
+    {
+      "id": 2,
+      "amount": 1771.0,
+      "currency": "AUD",
+      "status": "Completed",
+      "payment_method": "Bank Transfer",
+      "description": "UNSW Short Course - COMP9321 Data Services Engineering",
+      "created_at": "2025-11-02T23:02:56+00:00",
+      "due_date": null,
+      "course_code": "COMP9321"
+    },
+    {
+      "id": 3,
+      "amount": 1834.0,
+      "currency": "AUD",
+      "status": "Failed",
+      "payment_method": "Credit Card",
+      "description": "UNSW Short Course - COMP9444 Neural Networks and Deep Learning",
+      "created_at": "2025-11-02T23:02:56+00:00",
+      "due_date": null,
+      "course_code": "COMP9444"
+    },
+    {
+      "id": 4,
+      "amount": 1848.0,
+      "currency": "AUD",
+      "status": "Completed",
+      "payment_method": "PayPal",
+      "description": "UNSW Short Course - COMP9517 Computer Vision",
+      "created_at": "2025-11-02T23:02:56+00:00",
+      "due_date": null,
+      "course_code": "COMP9517"
+    }
+  ],
+  "notifications": [
+    {
+      "id": 1,
+      "title": "System update tonight at 23:00",
+      "type": "system",
+      "created_at": "2025-10-31T23:02:56+00:00",
+      "read": false,
+      "meta": {}
+    },
+    {
+      "id": 2,
+      "title": "New materials in COMP9444",
+      "type": "course",
+      "created_at": "2025-11-01T23:02:56+00:00",
+      "read": false,
+      "meta": {
+        "course_code": "COMP9444"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Payment received for COMP9311",
+      "type": "payment",
+      "created_at": "2025-10-28T23:02:56+00:00",
+      "read": true,
+      "meta": {
+        "course_code": "COMP9311",
+        "amount": 1790.0
+      }
+    },
+    {
+      "id": 4,
+      "title": "Your weekly progress report is ready",
+      "type": "progress",
+      "created_at": "2025-10-27T23:02:56+00:00",
+      "read": true,
+      "meta": {}
+    }
+  ]
+}

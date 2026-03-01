@@ -1,0 +1,119 @@
+:root{
+  --bg:#f5f5f5; --panel:#fff; --text:#111; --muted:#666; --brand:#000;
+  --radius:14px; --shadow:0 2px 10px rgba(0,0,0,.08);
+}
+html,body,#root{height:100%;}
+body{background:var(--bg); margin:0; font-family:Inter,system-ui,Arial;}
+.layout{
+  display:grid; grid-template-columns: 240px 1fr; gap:20px;
+  min-height:100vh; padding:20px;
+}
+.sidebar{
+  background:var(--brand); color:#fff; border-radius:var(--radius);
+  padding:18px 14px; box-shadow:var(--shadow); display:flex; flex-direction:column;
+}
+.sb-title{font-weight:700; letter-spacing:.4px; margin:6px 8px 18px;}
+.nav a{
+  display:flex; align-items:center; gap:10px;
+  padding:10px 12px; margin:6px 4px; border-radius:10px;
+  color:#aaa; text-decoration:none; font-weight:600;
+}
+.nav a.active{background:#111; color:#fff;}
+.nav a:hover{background:#222; color:#fff;}
+.sb-bottom{margin-top:auto; display:flex; gap:8px; flex-wrap:wrap; color:#aaa; font-size:12px;}
+.content{
+  background:var(--panel); border-radius:var(--radius); box-shadow:var(--shadow);
+  padding:24px; min-height:calc(100vh - 40px);
+}
+.page-title{margin:0 0 16px; font-size:22px; color:var(--text);}
+.card{background:var(--panel); border-radius:12px; box-shadow:var(--shadow); padding:16px;}
+.pill{background:#eee; border-radius:999px; padding:6px 12px; font-weight:700;}
+.footer{margin-top:24px; color:#999; font-size:12px; text-align:center;}
+
+/* dashboard pretty */
+.kpis{display:grid;gap:14px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.kpi{background:linear-gradient(180deg,var(--card) 0%,#0b111b 100%);border:1px solid var(--border);
+  border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.kpi .title{color:var(--muted);font-size:12px}
+.kpi .value{font-size:26px;font-weight:800}
+
+.table-wrap{overflow:auto}
+.pill{padding:4px 10px;border-radius:999px;font-size:12px;border:1px solid}
+.pill.ok{background:#0e1f16;border-color:#164e2f;color:#93e0b7}
+.pill.warn{background:#1f1a0e;border-color:#5e4a1c;color:#ffd07a}
+.pill.info{background:#0e1a24;border-color:#213d57;color:#9fd1ff}
+.pill.muted{background:#151821;border-color:#263141;color:#97a5ba}
+
+.progress{height:8px;border-radius:999px;background:#0f1a29;overflow:hidden;border:1px solid #1e2b40}
+.progress > span{display:block;height:100%}
+
+.badge-term{background:#101625;border:1px solid #203152;color:#bcd2f7;border-radius:8px;padding:4px 8px;font-size:12px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.course-card{background:linear-gradient(180deg,var(--panel) 0%,var(--panel-2) 100%);border:1px solid var(--border);
+  border-radius:14px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.course-head{display:flex;align-items:center;justify-content:space-between}
+.course-code{font-weight:700}
+.course-name{font-size:14px;color:#dfe7f3}
+.course-meta{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px}
+.sep{opacity:.3}
+
+/* profile form controls (站内风格) */
+.label{display:block;margin:6px 0 6px;color:#374151;font-weight:600}
+.input{
+  width:100%;padding:10px 12px;border-radius:10px;
+  border:1px solid #e5e7eb;background:#fff;color:#111;outline:none;
+}
+.input:focus{border-color:#ffcc00;box-shadow:0 0 0 3px rgba(255,204,0,.25)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width: 920px){.form-grid{grid-template-columns:1fr}}
+.btn.btn-primary{
+  padding:10px 14px;border-radius:10px;border:0;background:#111;color:#fff;cursor:pointer;font-weight:700;
+}
+
+/* profile 表单样式微调 */
+.btn.btn-primary.save-btn {
+  padding: 12px 60px;
+  border-radius: 8px;
+  border: 0;
+  background: #111;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+.btn.btn-primary.save-btn:hover {
+  background: #222;
+  transform: translateY(-1px);
+}
+.btn.btn-primary.save-btn:active {
+  transform: translateY(0);
+  background: #000;
+}
+
+/* KPI 6列 */
+.kpis6{display:grid;gap:14px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.kpi{background:#fff;border:1px solid #e6e8eb;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.06);padding:14px}
+.kpi .title{color:#6b7280;font-size:12px}
+.kpi .value{font-size:24px;font-weight:800}
+.kpi .unit{font-size:12px;margin-left:4px}
+
+/* 进度列表 */
+.progress-list{display:grid;gap:10px}
+.progress-row{display:grid;gap:8px}
+.progress-name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 两个小徽章 */
+.badge-row{display:flex;justify-content:space-between;margin-top:14px;gap:12px}
+.mini-card{background:#fff;border:1px solid #e6e8eb;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.06);padding:10px 14px;min-width:120px}
+.mini-val{text-align:center;font-size:22px;font-weight:800}
+.mini-cap{text-align:center;font-size:12px;color:#6b7280}
+
+/* 推荐栅格 */
+.reco-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.reco-card{background:#fff;border:1px solid #e6e8eb;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.06);overflow:hidden}
+.reco-img{width:100%;height:140px;object-fit:cover;display:block}
+.reco-body{padding:12px}
+.reco-title{font-weight:700;margin-bottom:6px}
+.reco-sub{font-size:13px;color:#6b7280}

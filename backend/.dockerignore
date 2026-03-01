@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+.env
+.venv
+.git
+.gitignore
+.DS_Store
+*.log

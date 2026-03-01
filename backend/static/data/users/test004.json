@@ -1,0 +1,154 @@
+{
+  "username": "test004",
+  "version": 1,
+  "courses": [
+    {
+      "course_name": "Software Engineering Fundamentals",
+      "course_code": "COMP1531",
+      "status": "In progress",
+      "units_of_credit": 6,
+      "term_registered": "2025 T2",
+      "mark": null
+    },
+    {
+      "course_name": "Data Structures and Algorithms",
+      "course_code": "COMP2521",
+      "status": "Enrolled",
+      "units_of_credit": 6,
+      "term_registered": "2025 T2",
+      "mark": null
+    },
+    {
+      "course_name": "OOP and Design",
+      "course_code": "COMP2511",
+      "status": "Not started",
+      "units_of_credit": 6,
+      "term_registered": "2025 T2",
+      "mark": null
+    },
+    {
+      "course_name": "Database Systems",
+      "course_code": "COMP3311",
+      "status": "Not started",
+      "units_of_credit": 6,
+      "term_registered": "2025 T3",
+      "mark": null
+    },
+    {
+      "course_name": "Computer Networks and Applications",
+      "course_code": "COMP3331",
+      "status": "Not started",
+      "units_of_credit": 6,
+      "term_registered": "2025 T3",
+      "mark": null
+    },
+    {
+      "course_name": "Artificial Intelligence",
+      "course_code": "COMP3411",
+      "status": "Not started",
+      "units_of_credit": 6,
+      "term_registered": "2025 T3",
+      "mark": null
+    }
+  ],
+  "payments": [
+    {
+      "id": 2,
+      "amount": 1554.0,
+      "currency": "AUD",
+      "status": "Completed",
+      "payment_method": "Bank Transfer",
+      "description": "UNSW Short Course - COMP2521 Data Structures and Algorithms",
+      "created_at": "2025-11-02T10:56:56+00:00",
+      "due_date": null,
+      "course_code": "COMP2521"
+    },
+    {
+      "id": 3,
+      "amount": 1557.0,
+      "currency": "AUD",
+      "status": "Failed",
+      "payment_method": "Credit Card",
+      "description": "UNSW Short Course - COMP2511 OOP and Design",
+      "created_at": "2025-11-02T10:56:56+00:00",
+      "due_date": null,
+      "course_code": "COMP2511"
+    },
+    {
+      "id": 4,
+      "amount": 1574.0,
+      "currency": "AUD",
+      "status": "Completed",
+      "payment_method": "PayPal",
+      "description": "UNSW Short Course - COMP3311 Database Systems",
+      "created_at": "2025-11-02T10:56:56+00:00",
+      "due_date": null,
+      "course_code": "COMP3311"
+    }
+  ],
+  "notifications": [
+    {
+      "id": 5,
+      "title": "Feedback received",
+      "type": "feedback",
+      "created_at": "2025-11-02T10:59:32.991579+00:00",
+      "read": false,
+      "meta": {
+        "feedback": "help"
+      }
+    },
+    {
+      "id": 1,
+      "title": "System update tonight at 23:00",
+      "type": "system",
+      "created_at": "2025-10-31T10:56:56+00:00",
+      "read": false,
+      "meta": {}
+    },
+    {
+      "id": 2,
+      "title": "New materials in COMP2511",
+      "type": "course",
+      "created_at": "2025-11-01T10:56:56+00:00",
+      "read": false,
+      "meta": {
+        "course_code": "COMP2511"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Payment received for COMP1531",
+      "type": "payment",
+      "created_at": "2025-10-28T10:56:56+00:00",
+      "read": true,
+      "meta": {
+        "course_code": "COMP1531",
+        "amount": 1585.0
+      }
+    },
+    {
+      "id": 4,
+      "title": "Your weekly progress report is ready",
+      "type": "progress",
+      "created_at": "2025-10-27T10:56:56+00:00",
+      "read": true,
+      "meta": {}
+    }
+  ],
+  "profile": {
+    "display_name": "test004",
+    "first_name": "week3",
+    "last_name": "wang",
+    "email": "JOKERWOLF0917@gmail.com",
+    "phone": "0493965560",
+    "country": "\u6fb3\u5927\u5229\u4e9a",
+    "city": "Xinxiang City"
+  },
+  "display_name": "test004",
+  "first_name": "week3",
+  "last_name": "wang",
+  "email": "JOKERWOLF0917@gmail.com",
+  "phone": "0493965560",
+  "country": "\u6fb3\u5927\u5229\u4e9a",
+  "city": "Xinxiang City"
+}
