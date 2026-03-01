@@ -30,8 +30,8 @@ The application employs a modern three-tier architecture ensuring a strict separ
 A clean, UNSW-branded portal for seamless access. It features custom stateless token authentication to ensure secure sessions without the overhead of backend session storage. Includes complete sign-up validation and login routing.
 
 <p align="center">
-  <img src="./images/login.png" width="48%" alt="Login Page">
-  <img src="./images/register.png" width="48%" alt="Account Creation">
+  <img src="./images/login.png" width="100%" alt="Login Page">
+  <img src="./images/register.png" width="100%" alt="Account Creation">
 </p>
 
 > **💡 Live Demo Access:**
