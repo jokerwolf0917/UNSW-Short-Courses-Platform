@@ -27,7 +27,7 @@ The application employs a modern three-tier architecture ensuring a strict separ
 ## ✨ Key Features & UI Showcases
 
 ### 1. Secure Authentication Flow
-A clean, UNSW-branded portal for seamless access. It features custom stateless token authentication to ensure secure sessions without the overhead of backend session storage. Includes complete sign-up validation and login routing.
+A clean, UNSW-branded portal for seamless access. It uses expiring, random bearer tokens with server-side session storage and revocation. Includes complete sign-up validation and login routing.
 
 <p align="center">
   <img src="./images/login.png" width="100%" alt="Login Page">
@@ -82,7 +82,7 @@ An integrated module allowing students and administrators to generate PDF certif
 ---
 
 ## 🚀 Technical Highlights
-* **Stateless Token Authentication:** Engineered a lightweight, cryptographically signed token mechanism to handle secure API communication, bypassing the heavy overhead of traditional session storage while ensuring robust access control.
+* **Bearer Token Authentication:** Uses randomly generated, expiring tokens stored server-side, with logout revocation and password hashing.
 * **Resilient Frontend Architecture:** Implemented React Error Boundaries to isolate component-level failures. If a single API endpoint experiences downtime, the core dashboard remains fully interactive without full-page crashes.
 * **Dockerized Microservices:** Fully containerized the application stack using Docker Compose. Seamlessly orchestrated Nginx, FastAPI, and PostgreSQL containers to guarantee consistent behavior across development and deployment environments.
 
@@ -100,3 +100,37 @@ docker-compose build
 
 # Start the containers in detached mode
 docker-compose up -d
+```
+
+Open the frontend at http://localhost:5173 and the backend health endpoint at
+http://localhost:8000/health. The backend creates missing database tables on
+startup for fresh demo installations.
+
+### Backend configuration
+
+- Browser origins default to `http://localhost:5173` and
+  `http://127.0.0.1:5173`. Set `UNSW_CORS_ORIGINS` to a comma-separated list of
+  explicit frontend origins when hosting the frontend elsewhere. The Compose
+  configuration forwards the same variable to the backend. PostgreSQL is
+  bound to the local host by default.
+- Login and bearer tokens are required by default. An explicitly isolated local
+  developer instance may set `UNSW_ENABLE_DEV_AUTH=1` to enable the old developer
+  authentication and seed endpoints for existing users. Never enable it on a
+  public instance.
+- Certificate PDFs are available only through their authenticated download
+  endpoint. The JSON data and file storage are not publicly served.
+- This repository is a capstone demo, not an audited production deployment.
+  Do not put real student data, certificates, reusable credentials or database
+  files into the public repository.
+
+### Backend regression tests
+
+From the repository root, using Python 3.10+:
+
+```bash
+python -m pip install -r backend/requirements.txt
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s backend/tests -v
+```
+
+Tests use isolated temporary files and a fresh SQLite database rather than
+modifying the repository's sample data.

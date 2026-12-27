@@ -2,8 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException, Header, UploadFile, File,
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from pathlib import Path
-import os
+from html import escape
 
+from backend.config import require_dev_mode
 from backend.database import get_db
 from backend import models
 from backend.schemas import CredentialOut
@@ -12,8 +13,9 @@ from typing import List, Optional, Dict, Any
 router = APIRouter()
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
+FILES_DIR = STATIC_DIR / "files"
 
-# --- auth shim: read username from header X-User-Id (frontend sets it) ---
+# --- Shared authentication boundary ---
 from backend.storage.auth_store import current_username_from_headers
 
 def current_username(
@@ -27,9 +29,37 @@ def current_username(
         raise HTTPException(status_code=401, detail="Unauthorized")
 
 def _user_dir(username: str) -> Path:
-    d = STATIC_DIR / "files" / username
-    d.mkdir(parents=True, exist_ok=True)  # lazy-mkdir
+    root = FILES_DIR.resolve()
+    d = (root / username).resolve()
+    if d != root / username:
+        raise HTTPException(status_code=400, detail="Invalid credential directory")
+    d.mkdir(parents=True, exist_ok=True)
     return d
+
+
+def _pdf_filename(filename: str | None) -> str:
+    if (not filename or not filename.lower().endswith(".pdf")
+            or "/" in filename or "\\" in filename or "\0" in filename):
+        raise HTTPException(status_code=400, detail="A PDF filename is required")
+    return filename
+
+
+def _credential_path(username: str, pdf_path: str) -> Path:
+    """Only a user's own PDFs or top-level shared sample PDFs are accessible."""
+    root = FILES_DIR.resolve()
+    target = (BASE_DIR / pdf_path).resolve()
+    if (target.suffix.lower() != ".pdf"
+            or target.parent not in (root, root / username)):
+        raise HTTPException(status_code=404, detail="PDF file missing")
+    return target
+
+
+def _new_pdf_path(username: str, filename: str) -> Path:
+    filename = _pdf_filename(filename)
+    target = (_user_dir(username) / filename).resolve()
+    if target.parent != FILES_DIR.resolve() / username:
+        raise HTTPException(status_code=400, detail="Invalid PDF filename")
+    return target
 
 @router.get("/", response_model=list[CredentialOut])
 def list_credentials(username: str = Depends(current_username), db: Session = Depends(get_db)):
@@ -45,13 +75,12 @@ def list_credentials(username: str = Depends(current_username), db: Session = De
     out: list[CredentialOut] = []
     for link in rows:
         cred = link.credential
-        rel = cred.pdf_path.lstrip("./").replace("\\", "/")
         out.append(CredentialOut(
             id=cred.id,
             title=cred.title,
             issuer=cred.issuer,
             issueDate=cred.issue_date,
-            pdfUrl=f"/{rel}",
+            pdfUrl=f"/credentials/{cred.id}/pdf",
         ))
     return out
 
@@ -68,14 +97,20 @@ def download_pdf(cred_id: int, username: str = Depends(current_username), db: Se
     )
     if not link:
         raise HTTPException(status_code=404, detail="Credential not found for this user")
-    pdf_path = (BASE_DIR / link.credential.pdf_path).resolve()
-    if not pdf_path.exists():
+    pdf_path = _credential_path(username, link.credential.pdf_path)
+    if not pdf_path.is_file():
         raise HTTPException(status_code=404, detail="PDF file missing")
     return FileResponse(str(pdf_path), media_type="application/pdf", filename=pdf_path.name)
 
 # --- Dev-only seed: quickly bind a PDF to a user ---
-@router.post("/dev/seed")
-def dev_seed(username: str, title: str, pdf_path: str, issuer: str | None = None, issue_date: str | None = None, db: Session = Depends(get_db)):
+@router.post("/dev/seed", dependencies=[Depends(require_dev_mode)])
+def dev_seed(username: str, title: str, pdf_path: str, issuer: str | None = None,
+             issue_date: str | None = None, authenticated_user: str = Depends(current_username),
+             db: Session = Depends(get_db)):
+    if username != authenticated_user:
+        raise HTTPException(status_code=403, detail="Forbidden")
+    if not _credential_path(username, pdf_path).is_file():
+        raise HTTPException(status_code=404, detail="PDF file missing")
     user = db.query(models.User).filter_by(username=username).first()
     if not user:
         user = models.User(username=username)
@@ -105,9 +140,8 @@ async def upload_credential_pdf(
         user = models.User(username=username)
         db.add(user); db.commit(); db.refresh(user)
 
-    user_dir = _user_dir(username)
-    safe_name = os.path.basename(file.filename)
-    target_path = user_dir / safe_name
+    safe_name = _pdf_filename(file.filename)
+    target_path = _new_pdf_path(username, safe_name)
     data = await file.read()
     with open(target_path, "wb") as f:
         f.write(data)
@@ -143,18 +177,18 @@ def generate_credential_pdf(
         user = models.User(username=username)
         db.add(user); db.commit(); db.refresh(user)
 
-    user_dir = _user_dir(username)
-    target_path = user_dir / filename
+    filename = _pdf_filename(filename)
+    target_path = _new_pdf_path(username, filename)
 
     styles = getSampleStyleSheet()
     doc = SimpleDocTemplate(str(target_path), pagesize=A4)
     story = [
         Spacer(1, 200),
-        Paragraph(f"<b>{title}</b>", styles["Title"]),
+        Paragraph(f"<b>{escape(title)}</b>", styles["Title"]),
         Spacer(1, 20),
-        Paragraph(f"This certificate is awarded to <b>{username}</b>.", styles["Normal"]),
+        Paragraph(f"This certificate is awarded to <b>{escape(username)}</b>.", styles["Normal"]),
         Spacer(1, 10),
-        Paragraph(f"Issued by {issuer} on {issue_date}.", styles["Normal"]),
+        Paragraph(f"Issued by {escape(issuer)} on {escape(issue_date)}.", styles["Normal"]),
     ]
     doc.build(story)
 

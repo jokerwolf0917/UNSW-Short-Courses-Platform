@@ -4,6 +4,7 @@ import json, os, secrets, hashlib
 from pathlib import Path
 from typing import Dict, Any, Optional
 from datetime import datetime, timedelta, timezone
+from backend.config import dev_auth_enabled
 
 _BASE = Path(__file__).resolve().parents[1]
 AUTH_DIR = _BASE / "static" / "data" / "auth"
@@ -43,10 +44,19 @@ def _verify_password(password: str, stored: Dict[str, Any]) -> bool:
     salt = bytes.fromhex(stored["salt"])
     iters = int(stored.get("iters", _ITER))
     dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iters)
-    return dk.hex() == stored["hash"]
+    return secrets.compare_digest(dk.hex(), stored["hash"])
 
 # ---- users ----
+def is_valid_username(username: str) -> bool:
+    # Match the safe characters used by JSON storage and credential directories.
+    return 3 <= len(username) <= 64 and any(ch.isalnum() for ch in username) and all(
+        ch.isalnum() or ch in "-_@." for ch in username
+    )
+
+
 def register_user(username: str, password: str, email: Optional[str] = None) -> None:
+    if not is_valid_username(username):
+        raise ValueError("Invalid username")
     users = _load_json(USERS_FILE)
     if username in users:
         raise ValueError("User already exists")
@@ -121,13 +131,21 @@ def revoke_token(token: str) -> None:
         _save_json(TOKENS_FILE, tokens)
 
 def current_username_from_headers(x_user_id: Optional[str], authorization: Optional[str]) -> str:
-    if x_user_id:
-        return x_user_id
-    if authorization and authorization.lower().startswith("bearer "):
-        token = authorization.split(None, 1)[1]
+    username = None
+    if authorization:
+        parts = authorization.split(None, 1)
+        if len(parts) != 2 or parts[0].lower() != "bearer":
+            raise ValueError("Unauthorized")
+        token = parts[1].strip()
         if token.startswith("devtoken:"):
-            return token.split("devtoken:", 1)[1]
-        u = get_username_from_token(token)
-        if u:
-            return u
+            if dev_auth_enabled():
+                username = token.split("devtoken:", 1)[1]
+        else:
+            username = get_username_from_token(token)
+    elif x_user_id and dev_auth_enabled():
+        username = x_user_id
+
+    # An invalid or expired bearer token never falls back to a dev header.
+    if username and is_valid_username(username) and user_exists(username):
+        return username
     raise ValueError("Unauthorized")

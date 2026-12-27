@@ -1,25 +1,32 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from pathlib import Path
+from backend.config import cors_origins
+from backend.database import init_db
 
 from backend.routers import user, course, notification, payment, credentials
 from backend.routers import progress, recommendation
 
-app = FastAPI(title="UNSW Short Courses Learner Dashboard")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(title="UNSW Short Courses Learner Dashboard", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],        # 本地联调先放开；部署再收紧
-    allow_credentials=True,
+    allow_origins=cors_origins(),
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
     expose_headers=["Content-Disposition"],   # ★ 让前端能读到文件名
 )
 
-BASE_DIR = Path(__file__).resolve().parent
-STATIC_DIR = BASE_DIR / "static"
-app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+# Static data and credential files are private. Serve PDFs only via the
+# authenticated credentials router; never mount the storage directory.
 
 app.include_router(user.router)
 app.include_router(course.router)
