@@ -1,13 +1,18 @@
-import { createContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getUserInfo } from "../api/user";
 
 export const AuthContext = createContext(null);
 const TOKEN_KEY = "access_token";
 
 export default function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
+  const [token, setTokenState] = useState(() => localStorage.getItem(TOKEN_KEY));
   const [user, setUser] = useState(null);
-  const [status, setStatus] = useState("idle"); // idle | loading | authed | guest
+  // A saved session must be validated before ProtectedRoute sees a guest.
+  const [status, setStatus] = useState(() => token ? "loading" : "guest");
+  const setToken = useCallback(next => {
+    setStatus(next ? "loading" : "guest");
+    setTokenState(next);
+  }, []);
   const abortRef = useRef(null);
 
   useEffect(() => {
@@ -28,6 +33,7 @@ export default function AuthProvider({ children }) {
     (async () => {
       try {
         const me = await getUserInfo(controller.signal);
+        if (controller.signal.aborted) return;
         if (me && (me.id || me.username)) {
           setUser(me);
           setStatus("authed");
@@ -35,7 +41,10 @@ export default function AuthProvider({ children }) {
           setUser(null);
           setStatus("guest");
         }
-      } catch (err) {
+      } catch {
+        // Cleanup or React StrictMode can abort the previous session check.
+        // A stale request must not invalidate the current token.
+        if (controller.signal.aborted) return;
         localStorage.removeItem(TOKEN_KEY);
         setToken(null);
         setUser(null);
@@ -44,7 +53,7 @@ export default function AuthProvider({ children }) {
     })();
 
     return () => controller.abort();
-  }, [token]);
+  }, [token, setToken]);
 
   const refreshMe = async () => {
     const me = await getUserInfo();

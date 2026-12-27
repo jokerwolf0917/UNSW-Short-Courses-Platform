@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Header, Depends, Body
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel
-from backend.storage.json_store import load_user, save_user, reset_user
+from backend.storage.json_store import load_user, edit_user, reset_user
 
 router = APIRouter(prefix="/course", tags=["course"])
 
@@ -51,22 +51,22 @@ def by_status(status: str, username: str = Depends(current_username)):
 
 @router.post("", response_model=Course)
 def add_course(course: Course, username: str = Depends(current_username)):
-    data = load_user(username)
-    courses = data["courses"]
-    if any(c["course_code"].upper() == course.course_code.upper() for c in courses):
-        raise HTTPException(status_code=400, detail="Course already exists")
-    item = course.dict()
-    courses.append(item)
-    save_user(username, data)
-    return item
+    with edit_user(username) as data:
+        courses = data["courses"]
+        if any(c["course_code"].upper() == course.course_code.upper() for c in courses):
+            raise HTTPException(status_code=400, detail="Course already exists")
+        item = course.dict()
+        courses.append(item)
+        return item
+
 
 @router.put("/{course_code}", response_model=Course)
 def update_course(course_code: str, payload: Dict[str, Any] = Body(...), username: str = Depends(current_username)):
-    data = load_user(username)
-    for c in data["courses"]:
-        if c["course_code"].upper() == course_code.upper():
-            for k in ["course_name","mark","status","units_of_credit","term_registered"]:
-                if k in payload: c[k] = payload[k]
-            save_user(username, data)
-            return c
-    raise HTTPException(status_code=404, detail="Course not found")
+    with edit_user(username) as data:
+        for c in data["courses"]:
+            if c["course_code"].upper() == course_code.upper():
+                for k in ["course_name", "mark", "status", "units_of_credit", "term_registered"]:
+                    if k in payload:
+                        c[k] = payload[k]
+                return c
+        raise HTTPException(status_code=404, detail="Course not found")

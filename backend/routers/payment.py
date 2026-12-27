@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Header, Depends, Body
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel
 from datetime import datetime
-from backend.storage.json_store import load_user, save_user, reset_user
+from backend.storage.json_store import load_user, edit_user, reset_user
 
 router = APIRouter(prefix="/payment", tags=["payment"])
 
@@ -72,12 +72,11 @@ def create_payment(payload: PaymentIn, username: str = Depends(current_username)
     s = _norm_status(payload.status)
     if s not in ALLOWED_STATUSES:
         raise HTTPException(status_code=400, detail=f"Invalid status: {s}")
-    data = load_user(username)
-    payments = data["payments"]
-    rec = {**payload.dict(), "status": s, "id": _next_id(payments), "created_at": datetime.utcnow().replace(microsecond=0).isoformat()+"Z"}
-    payments.append(rec)
-    save_user(username, data)
-    return rec
+    with edit_user(username) as data:
+        payments = data["payments"]
+        rec = {**payload.dict(), "status": s, "id": _next_id(payments), "created_at": datetime.utcnow().replace(microsecond=0).isoformat()+"Z"}
+        payments.append(rec)
+        return rec
 
 def _apply_transition(cur: str, new_s: str) -> str:
     if new_s not in ALLOWED_STATUSES:
@@ -95,23 +94,21 @@ def update_status(payment_id: int, status: Optional[str] = None, payload: Option
     if not new_s:
         raise HTTPException(status_code=400, detail="Missing 'status'")
     new_s = _norm_status(new_s)
-    data = load_user(username)
-    for p in data["payments"]:
-        if p["id"] == payment_id:
-            p["status"] = _apply_transition(p["status"], new_s)
-            save_user(username, data)
-            return p
-    raise HTTPException(status_code=404, detail="Payment not found")
+    with edit_user(username) as data:
+        for p in data["payments"]:
+            if p["id"] == payment_id:
+                p["status"] = _apply_transition(p["status"], new_s)
+                return p
+        raise HTTPException(status_code=404, detail="Payment not found")
 
 @router.delete("/{payment_id}")
 def delete_payment(payment_id: int, username: str = Depends(current_username)):
-    data = load_user(username)
-    before = len(data["payments"])
-    data["payments"] = [p for p in data["payments"] if p["id"] != payment_id]
-    if len(data["payments"]) == before:
-        raise HTTPException(status_code=404, detail="Payment not found")
-    save_user(username, data)
-    return {"ok": True}
+    with edit_user(username) as data:
+        before = len(data["payments"])
+        data["payments"] = [p for p in data["payments"] if p["id"] != payment_id]
+        if len(data["payments"]) == before:
+            raise HTTPException(status_code=404, detail="Payment not found")
+        return {"ok": True}
 
 @router.get("/summary/stats")
 def summary_stats(username: str = Depends(current_username)):

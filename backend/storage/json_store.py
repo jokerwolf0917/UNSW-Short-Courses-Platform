@@ -1,5 +1,8 @@
 from __future__ import annotations
 import json
+import os
+import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Dict, Any, List
 from threading import RLock
@@ -71,19 +74,49 @@ def _default_for_user(username: str) -> Dict[str, Any]:
         # 可扩展字段：profile / credentials / settings ...
     }
 
+def _write_atomic(fp: Path, data: Dict[str, Any]) -> None:
+    """Replace complete JSON documents atomically, rather than truncating in place."""
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=fp.parent, delete=False
+        ) as tmp:
+            tmp_path = Path(tmp.name)
+            json.dump(data, tmp, indent=2)
+            tmp.flush()
+            os.fsync(tmp.fileno())
+        os.replace(tmp_path, fp)
+    finally:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
+
+
 def load_user(username: str) -> Dict[str, Any]:
     fp = _user_file(username)
     with _LOCK:
         if not fp.exists():
             data = _default_for_user(username)
-            fp.write_text(json.dumps(data, indent=2))
+            _write_atomic(fp, data)
             return data
-        return json.loads(fp.read_text())
+        return json.loads(fp.read_text(encoding="utf-8"))
 
 def save_user(username: str, data: Dict[str, Any]) -> None:
     fp = _user_file(username)
     with _LOCK:
-        fp.write_text(json.dumps(data, indent=2))
+        _write_atomic(fp, data)
+
+@contextmanager
+def edit_user(username: str):
+    """Keep read/modify/write together under the demo's process-local lock.
+
+    Successful edits commit once. Exceptions leave the stored bundle unchanged.
+    All routes mutating bundle sections must use this context.
+    """
+    with _LOCK:
+        data = load_user(username)
+        yield data
+        save_user(username, data)
+
 
 def reset_user(username: str) -> Dict[str, Any]:
     data = _default_for_user(username)
@@ -97,16 +130,13 @@ PROFILE_KEYS = [
 
 def update_user_profile(username: str, patch: Dict[str, Any]) -> Dict[str, Any]:
     """把 patch 写入 users/<username>.json 的 profile，同时把常用字段镜像到顶层。"""
-    bundle = load_user(username) or {}
-    profile = bundle.get("profile", {})
-    for k, v in patch.items():
-        if v is None:
-            continue
-        profile[k] = v
-    bundle["profile"] = profile
-    # 镜像常用字段
-    for k in PROFILE_KEYS:
-        if k in profile:
-            bundle[k] = profile[k]
-    save_user(username, bundle)
-    return bundle
+    with edit_user(username) as bundle:
+        profile = bundle.get("profile", {})
+        for k, v in patch.items():
+            if v is not None:
+                profile[k] = v
+        bundle["profile"] = profile
+        for k in PROFILE_KEYS:
+            if k in profile:
+                bundle[k] = profile[k]
+        return bundle
