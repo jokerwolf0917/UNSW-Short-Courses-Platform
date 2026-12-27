@@ -4,7 +4,7 @@ from pydantic import BaseModel, EmailStr
 from typing import Optional, Dict, Any
 from backend.storage.auth_store import (
     register_user, user_exists, verify_user_password,
-    create_token, current_username_from_headers,
+    create_token, current_username_from_headers, is_valid_username,
     get_user, update_user, revoke_token
 )
 from backend.storage.auth_store import update_user as auth_update_user
@@ -66,8 +66,11 @@ async def register(request: Request):
     pw = (password or "")
     em = (email or "").strip() or None
 
-    if len(u) < 3:
-        raise HTTPException(status_code=400, detail="Username too short (min 3).")
+    if not is_valid_username(u):
+        raise HTTPException(
+            status_code=400,
+            detail="Username must be 3–64 letters, numbers or -_@. characters, including at least one letter or number.",
+        )
     if len(pw) < 6:
         raise HTTPException(status_code=400, detail="Password too short (min 6).")
     if not _valid_email(em):
@@ -159,7 +162,8 @@ def update_me(payload: ProfileIn, username: str = Depends(_current_username)):
 @router.post("/logout")
 def logout(username: str = Depends(_current_username), authorization: Optional[str] = Header(None)):
     # 尝试从 Bearer token 里吊销
-    token = (authorization or "").replace("Bearer", "").strip() if authorization else None
+    parts = (authorization or "").split(None, 1)
+    token = parts[1].strip() if len(parts) == 2 else None
     if token:
         try:
             revoke_token(token)

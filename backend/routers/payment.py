@@ -6,6 +6,7 @@ from backend.storage.json_store import load_user, save_user, reset_user
 
 router = APIRouter(prefix="/payment", tags=["payment"])
 
+from backend.config import require_dev_mode
 from backend.storage.auth_store import current_username_from_headers
 
 def current_username(
@@ -40,7 +41,7 @@ def _norm_status(s: str) -> str:
 
 def _next_id(lst): return (max([x["id"] for x in lst]) + 1) if lst else 1
 
-@router.post("/dev/seed")
+@router.post("/dev/seed", dependencies=[Depends(require_dev_mode)])
 def dev_seed(username: str = Depends(current_username)):
     data = reset_user(username)
     return {"ok": True, "username": username, "count": len(data["payments"])}
