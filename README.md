@@ -34,10 +34,7 @@ A clean, UNSW-branded portal for seamless access. It uses expiring, random beare
   <img src="./images/register.png" width="100%" alt="Account Creation">
 </p>
 
-> **💡 Live Demo Access:**
-> Want to skip registration? Use our test credentials:
-> * **Username:** `test9`
-> * **Password:** `111111`
+> **Local demo access:** Register a disposable synthetic learner account rather than using shared login credentials.
 
 ### 2. Centralized Dashboard
 Provides an immediate overview of a student's learning status, displaying dynamic summary cards, course progress bars, and an intelligent recommendation panel based on completed courses.
@@ -66,10 +63,14 @@ Tracks detailed academic status (Complete, In progress, Enrolled) alongside a ro
 </p>
 
 ### 5. Notifications & Support
-Keeps learners informed with real-time system alerts, payment updates, and upcoming academic deadlines. Includes a built-in feedback submission mechanism for continuous platform improvement.
+The notification center gives each learner an account-scoped inbox with unread counts, read/unread actions, mark-all-read, search by title or course code, category filters, and server-side pagination. Payment reminders are derived from the signed-in learner's pending payments (overdue and the next 14 days), not hard-coded academic dates.
+
+Learners can record categorized support requests with an optional course, then see numbered receipts and their message history. This is a **local demo workflow**: recording a request does not contact UNSW, send email, or imply an external ticket has been opened.
+
+The original notification screen is preserved below for comparison; the current interface includes the new inbox filters, live reminders and support history.
 
 <p align="center">
-  <img src="./images/notifications.png" width="100%" alt="Notifications & Support">
+  <img src="./images/notifications.png" width="100%" alt="Original capstone notification screen">
 </p>
 
 ### 6. Digital Credentials System
@@ -134,3 +135,65 @@ PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s backend/tests -v
 
 Tests use isolated temporary files and a fresh SQLite database rather than
 modifying the repository's sample data.
+
+
+### Notification center API
+
+All routes below use the signed-in learner's bearer token. They never take an
+account identifier from a request body or filter.
+
+| Endpoint | Contract |
+| --- | --- |
+| `GET /notification/inbox?state=unread&kind=course&q=COMP&offset=0&limit=20` | Newest-first filtered items, matching total, page details, complete-inbox counts and available categories. State is `all`, `read`, or `unread`; filters are optional. |
+| `POST /notification/mark-read` | `{"id": 1, "read": false}` sets unread; omitted `read` preserves legacy mark-read behaviour. IDs and read state are validated. |
+| `POST /notification/mark-all-read` | Marks all unread alerts in the current account; returns the number changed. |
+| `GET /notification/deadlines?days=14` | Pending payment records only, with normalized UTC `due_at`, oldest overdue first and then upcoming. Completed/failed or malformed-date records are excluded. |
+| `POST /notification/feedback` | `{"message": "...", "category": "technical", "course_code": null}` records a local receipt and an inbox alert. Message length is 1–2000 characters. Category is course/payment/credentials/technical/other; optional course must belong to the learner. |
+| `GET /notification/support/history?offset=0&limit=20` | Local receipts, newest first, with matching total and page details. |
+
+Existing list, recent and upcoming-deadline endpoints remain available. New
+notification IDs are not reused after deletion. Account bundle writes
+(notification, support, courses, payments and profiles) run as a locked
+read/modify/write with atomic file replacement. Existing bundles are read
+without schema migration; new support fields are created on submission.
+The file lock is process-local: use one application worker for this JSON demo,
+and migrate to transactional database persistence before running multiple
+backend workers or deploying a real student service.
+
+Run the backend regression suite above and build the React frontend with
+`cd frontend && npm ci && npm run build`. The tests include cross-account
+isolation, paging/search, read-state idempotency, payment deadline derivation,
+support receipts, and concurrent bundle mutations with synthetic data.
+
+### Optional local browser smoke test
+
+The smoke test uses a separate ASGI fixture with disposable SQLite and JSON
+storage, validates that fixture before creating a synthetic account, and
+checks login, read/unread and mark-all, search, payment reminders, recording a
+support receipt, refresh persistence, and the mobile viewport. No actual
+learner account is needed.
+
+Run these three commands in separate terminals from the repository root
+(after installing the backend requirements):
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python -m uvicorn backend.tests.smoke_app:app --host 127.0.0.1 --port 18455
+```
+
+```bash
+cd frontend
+npm ci
+VITE_API_BASE_URL=http://127.0.0.1:18455 npm run dev -- --host 127.0.0.1 --port 18456
+```
+
+```bash
+cd frontend
+npm install --no-save --package-lock=false playwright-core
+npx playwright-core install chromium
+node tests/notification-smoke.cjs
+```
+
+If Chromium is already available, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
+to its executable before running the smoke test instead of downloading a
+browser. The smoke-test browser driver is optional and is not needed to run the
+application.
